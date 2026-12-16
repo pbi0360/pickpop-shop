@@ -379,13 +379,19 @@
     naver:    {label:"네이버",     color:"#03c75a"},
     amazon:   {label:"아마존",     color:"#ffa41c"},
     aguard:   {label:"아가드 공식몰", color:"#f0a35e"},
-    makeupvn: {label:"MakeupVN",   color:"#a78bfa"}
+    makeupvn: {label:"MakeupVN",   color:"#a78bfa"},
+    meta:     {label:"Meta 스토어", color:"#0866ff"}
   };
 
   /* ───────── 상품 데이터 ─────────
      새 상품은 이 배열에 한 줄만 추가하면 검색·카테고리·묶음·장바구니에 자동 반영됩니다.
      id / name / short(세트용 짧은 이름) / hook(한 줄 특징) / cat / emoji / hue(썸네일 색) / badge / points(대표 카드용) / links[{store,url}] */
   var PRODUCTS = [
+    { id:"rayban-meta", name:"Ray-Ban Meta (Gen 3) Aviator 스마트 안경", short:"레이밴 메타 Aviator",
+      hook:"쓴 채로 사진·영상·통화까지", cat:"생활가전", emoji:"🕶️", hue:230, badge:"AI 스마트 안경",
+      points:["카메라·스피커·마이크가 안경 안에","프레임·렌즈 색상 골라서 주문","Transitions® 렌즈는 실내외 겸용"],
+      links:[{store:"meta", url:"https://www.meta.com/kr/ai-glasses/ray-ban-meta-gen-3-aviator-havana-brown-transitions/"}] },
+
     { id:"oil-dispenser", name:"2-in-1 미스트·푸어 오일 디스펜서", short:"2-in-1 오일 디스펜서",
       hook:"한 병인데 붓기·분사가 다 돼요", cat:"주방·살림", emoji:"🫒", hue:38, badge:"1+1 구성",
       points:["버튼 하나로 붓기 ↔ 안개 분사 전환","에어프라이어 감자·채소에 골고루","투명 병이라 남은 양이 한눈에"],
