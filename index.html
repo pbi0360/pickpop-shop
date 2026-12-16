@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<title>픽팝 PickPop · 쇼츠 추천템 모음</title>
+<meta name="description" content="픽팝 쇼츠에서 소개한 생활·뷰티·육아 인기템을 한눈에. 함께 담기 좋은 묶음으로 골라 담고 판매처에서 최저가를 확인하세요.">
+<style>
+  :root{
+    --bg:#05080f; --panel:#111a2c; --panel2:#18233a; --line:rgba(255,255,255,.09);
+    --txt:#f2f5fa; --dim:#9aa7bd; --dim2:#7d8aa3;
+    --gold:#e7c27d; --gold2:#f6dfae; --ink:#231a08;
+    --ok:#6ee7b7;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt); font-size:15px; line-height:1.45;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  body.lock{overflow:hidden}
+  button{font-family:inherit;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  .app{
+    position:relative; max-width:440px; margin:0 auto; min-height:100vh; overflow-x:clip;
+    background:
+      radial-gradient(115% 55% at 50% -8%,rgba(231,194,125,.16),transparent 62%),
+      linear-gradient(180deg,#0a1120 0%,#070b14 55%,#05080f 100%);
+    box-shadow:0 0 0 1px rgba(255,255,255,.04);
+    padding-bottom:110px;
+  }
+
+  /* ── 상단 고정 바 : 로고 + 검색 + 카테고리 ── */
+  .appbar{
+    position:sticky; top:0; z-index:40;
+    background:rgba(8,13,24,.92);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+    padding:11px 14px 9px; transition:padding .18s ease, box-shadow .18s ease;
+  }
+  .appbar.stuck{box-shadow:0 8px 24px rgba(0,0,0,.45); padding-top:8px; padding-bottom:7px}
+  .brandrow{display:flex;align-items:center;gap:8px}
+  .logo{display:inline-flex;align-items:baseline;gap:5px;font-weight:800;font-size:19px;letter-spacing:-.03em}
+  .logo b{color:var(--gold)}
+  .logo em{
+    font-style:normal;font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--ink);
+    background:linear-gradient(180deg,var(--gold2),var(--gold)); padding:2px 5px 3px;border-radius:5px;
+    transform:translateY(-4px);
+  }
+  .handle{margin-left:auto;font-size:11px;color:var(--dim2);letter-spacing:-.01em;white-space:nowrap}
+  .appbar.stuck .handle{display:none}
+  .searchwrap{position:relative;margin-top:9px}
+  .search{
+    width:100%;height:43px;border-radius:12px;border:1px solid var(--line);
+    background:#101a2c;color:var(--txt);padding:0 40px 0 37px;font-size:14.5px;outline:none;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .search:focus{border-color:rgba(231,194,125,.55);background:#131f33}
+  .search::placeholder{color:#7f8da6}
+  .sicon{position:absolute;left:12px;top:12.5px;font-size:15px;opacity:.65;pointer-events:none}
+  .sclr{
+    position:absolute;right:7px;top:8px;width:28px;height:28px;border-radius:50%;border:0;
+    background:#1d2942;color:#c3ccdc;font-size:14px;line-height:1;display:none;place-items:center;
+  }
+  .searchwrap.has .sclr{display:grid}
+  .chips{
+    display:flex;gap:7px;overflow-x:auto;margin:10px -14px 0;padding:0 14px 3px;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%);
+  }
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;height:33px;padding:0 14px;border-radius:999px;border:1px solid var(--line);
+    background:#0f1728;color:#c3ccdc;font-size:13px;font-weight:700;letter-spacing:-.02em;
+    transition:background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  .chip.on{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold);color:var(--ink)}
+
+  /* ── 대표 추천 (쇼츠에서 본 상품) ── */
+  .hero{
+    margin:14px 14px 0;border-radius:20px;padding:15px 15px 14px;position:relative;overflow:hidden;
+    background:linear-gradient(158deg,#1d2a45 0%,#121b2d 58%,#101826 100%);
+    border:1px solid rgba(231,194,125,.3);
+    box-shadow:0 14px 34px rgba(0,0,0,.36);
+  }
+  .hero:after{
+    content:"";position:absolute;right:-52px;top:-52px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(231,194,125,.28),transparent 68%);pointer-events:none;
+  }
+  .herohead{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--gold);letter-spacing:-.01em}
+  .pulse{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(231,194,125,.22)}
+  .herobody{display:flex;gap:13px;margin-top:11px;align-items:flex-start}
+  .thumb{
+    flex:0 0 auto;width:78px;height:78px;border-radius:16px;display:grid;place-items:center;font-size:38px;
+    background:linear-gradient(155deg,hsl(var(--h) 46% 26%),hsl(var(--h) 34% 15%));
+    border:1px solid rgba(255,255,255,.1);position:relative;
+  }
+  .thumb:after{content:"";position:absolute;inset:0;border-radius:16px;background:radial-gradient(80% 55% at 30% 15%,rgba(255,255,255,.22),transparent 60%);pointer-events:none}
+  .thumb img,.cthumb img,.stmb img,.cithumb img,.sugmb img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+  .thumb img{position:relative;z-index:1}
+  .heroinfo{min-width:0}
+  .heroname{font-size:17px;font-weight:800;letter-spacing:-.03em;line-height:1.28;margin:0;word-break:keep-all}
+  .herohook{font-size:13px;color:var(--gold2);margin-top:5px;letter-spacing:-.02em}
+  .heropts{margin:9px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+  .heropts li{font-size:12.5px;color:#c3ccdc;padding-left:13px;position:relative;letter-spacing:-.02em}
+  .heropts li:before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:rgba(231,194,125,.85)}
+  .heroacts{display:grid;grid-template-columns:1fr 1.35fr;gap:8px;margin-top:13px}
+  .btn{
+    height:46px;border-radius:13px;border:1px solid var(--line);background:#162034;color:var(--txt);
+    font-size:14px;font-weight:800;letter-spacing:-.02em;display:grid;place-items:center;
+    transition:transform .08s ease,filter .15s ease,background .15s ease;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:rgba(255,255,255,.16);color:var(--ink);box-shadow:0 8px 20px rgba(231,194,125,.22)}
+  .btn.ghost{background:#162034}
+  .btn.on{background:rgba(110,231,183,.14);border-color:rgba(110,231,183,.5);color:var(--ok)}
+  .btn.sm{height:40px;font-size:13px;border-radius:11px}
+  .herostore{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .storedot{width:7px;height:7px;border-radius:50%;background:var(--sc,#8ea0bb);flex:0 0 auto}
+  .storelabel{font-size:11.5px;color:var(--dim);letter-spacing:-.01em}
+  .pricehint{font-size:11.5px;color:var(--dim2);margin-left:auto}
+
+  /* ── 섹션 공통 ── */
+  .sec{margin:20px 14px 0}
+  .sechead{display:flex;align-items:flex-end;gap:8px;margin-bottom:10px}
+  .sechead h2{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.035em}
+  .sechead .sub{font-size:11.5px;color:var(--dim2);letter-spacing:-.01em;padding-bottom:1px}
+  .sechead .count{margin-left:auto;font-size:11.5px;color:var(--gold);font-weight:700}
+
+  /* ── 묶음 세트 카드 ── */
+  .setcard{
+    border-radius:18px;padding:13px 13px 12px;margin-bottom:10px;
+    background:linear-gradient(170deg,#17223a,#111a2c);
+    border:1px solid var(--line);
+  }
+  .setcard.hot{border-color:rgba(231,194,125,.42);background:linear-gradient(170deg,#1d2a45,#121b2d)}
+  .settop{display:flex;align-items:flex-start;gap:8px}
+  .setname{font-size:15px;font-weight:800;letter-spacing:-.03em}
+  .setsub{font-size:12px;color:var(--dim);margin-top:2px;letter-spacing:-.02em}
+  .setcount{
+    margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:800;color:var(--gold);
+    background:rgba(231,194,125,.13);border:1px solid rgba(231,194,125,.3);border-radius:999px;padding:3px 9px;
+  }
+  .setitems{display:grid;gap:6px;margin-top:11px}
+  .setitem{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.035)}
+  .stmb{
+    flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:19px;
+    background:linear-gradient(155deg,hsl(var(--h) 46% 27%),hsl(var(--h) 34% 16%));border:1px solid rgba(255,255,255,.09);
+  }
+  .stinfo{min-width:0;flex:1}
+  .stname{font-size:12.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:keep-all}
+  .ststore{font-size:10.5px;color:var(--dim2);margin-top:1px}
+  .mini{
+    flex:0 0 auto;height:30px;padding:0 11px;border-radius:9px;font-size:12px;font-weight:800;
+    border:1px solid rgba(231,194,125,.42);background:rgba(231,194,125,.12);color:var(--gold2);letter-spacing:-.02em;
+  }
+  .mini.on{background:rgba(110,231,183,.14);border-color:rgba(110,231,183,.45);color:var(--ok)}
+  .setbtn{
+    width:100%;margin-top:10px;height:47px;border-radius:13px;border:1px solid rgba(255,255,255,.18);
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ink);
+    font-size:14.5px;font-weight:900;letter-spacing:-.02em;box-shadow:0 10px 22px rgba(231,194,125,.2);
+    transition:transform .08s ease,filter .15s ease;
+  }
+  .setbtn:active{transform:scale(.99)}
+  .setbtn.done{background:rgba(110,231,183,.12);color:var(--ok);border-color:rgba(110,231,183,.45);box-shadow:none}
+  .morebtn{
+    width:100%;height:44px;border-radius:12px;border:1px dashed rgba(255,255,255,.18);
+    background:transparent;color:var(--dim);font-size:13px;font-weight:700;letter-spacing:-.02em;
+  }
+
+  /* ── 상품 리스트 ── */
+  .catlabel{display:flex;align-items:center;gap:7px;margin:16px 0 8px;font-size:12px;font-weight:800;color:var(--dim);letter-spacing:-.01em}
+  .catlabel:before{content:"";width:3px;height:12px;border-radius:2px;background:var(--gold);opacity:.75}
+  .catlabel span{font-weight:600;color:var(--dim2);font-size:11px}
+  .card{
+    display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:start;
+    padding:11px 12px;margin-bottom:8px;border-radius:16px;
+    background:#101a2c;border:1px solid var(--line);
+    transition:border-color .15s ease,background .15s ease;
+  }
+  .card.added{border-color:rgba(110,231,183,.32);background:#0f1d28}
+  .cthumb{
+    width:52px;height:52px;border-radius:13px;display:grid;place-items:center;font-size:26px;margin-top:1px;
+    background:linear-gradient(155deg,hsl(var(--h) 46% 26%),hsl(var(--h) 34% 15%));border:1px solid rgba(255,255,255,.09);
+  }
+  .cbody{min-width:0}
+  .cname{font-size:13.5px;font-weight:800;letter-spacing:-.03em;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+  .chook{font-size:11.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+  .cmeta{display:flex;align-items:center;gap:5px;margin-top:5px;flex-wrap:wrap}
+  .tag{font-size:10px;font-weight:800;color:var(--gold);background:rgba(231,194,125,.12);border:1px solid rgba(231,194,125,.25);border-radius:6px;padding:1.5px 5px;letter-spacing:-.01em}
+  .ccat{font-size:10px;color:var(--dim2)}
+  .clink{font-size:10.5px;color:var(--dim);display:inline-flex;align-items:center;gap:3px}
+  .clink .storedot{width:6px;height:6px}
+  .addbtn{
+    flex:0 0 auto;height:36px;min-width:64px;padding:0 10px;border-radius:10px;font-size:12.5px;font-weight:800;align-self:center;
+    border:1px solid rgba(231,194,125,.4);background:rgba(231,194,125,.1);color:var(--gold2);letter-spacing:-.02em;
+  }
+  .addbtn.on{background:rgba(110,231,183,.13);border-color:rgba(110,231,183,.45);color:var(--ok)}
+  .empty{padding:34px 12px;text-align:center;color:var(--dim2);font-size:13px;line-height:1.7}
+
+  /* ── 하단 고지 ── */
+  .foot{margin:26px 14px 0;padding:16px 14px 22px;border-top:1px solid var(--line);color:var(--dim2);font-size:11px;line-height:1.7;letter-spacing:-.01em}
+  .foot b{color:#c3ccdc;font-weight:700}
+  .foot a{color:var(--gold);text-decoration:underline;text-underline-offset:2px}
+  .foot p{margin:0 0 7px}
+
+  /* ── 고정 장바구니 바 ── */
+  .cartbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;
+    padding:0 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none;
+    transform:translateY(130%);transition:transform .26s cubic-bezier(.2,.8,.2,1);
+  }
+  .cartbar.show{transform:translateY(0)}
+  .cartbar .inner{
+    pointer-events:auto;width:100%;max-width:416px;display:flex;align-items:center;gap:10px;
+    padding:9px 9px 9px 14px;border-radius:16px;
+    background:linear-gradient(180deg,#1c2740,#121a2b);border:1px solid rgba(231,194,125,.38);
+    box-shadow:0 14px 34px rgba(0,0,0,.55);
+  }
+  .carttxt{min-width:0;flex:1}
+  .cartline1{font-size:11.5px;font-weight:700;letter-spacing:-.03em;color:#dfe6f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cartline2{font-size:11px;color:var(--dim);margin-top:2px;letter-spacing:-.02em;white-space:nowrap}
+  .cartnum{color:var(--gold)}
+  .cartline2 b{color:var(--gold);font-weight:800}
+  .gobtn{
+    flex:0 0 auto;height:44px;padding:0 13px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ink);font-size:13px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;
+  }
+
+  /* ── 장바구니 서랍 ── */
+  .overlay{position:fixed;inset:0;background:rgba(3,6,12,.68);z-index:60;opacity:0;pointer-events:none;transition:opacity .22s ease}
+  .overlay.on{opacity:1;pointer-events:auto}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:61;margin:0 auto;max-width:440px;max-height:88vh;
+    display:flex;flex-direction:column;background:#0e1728;border:1px solid var(--line);border-bottom:0;
+    border-radius:22px 22px 0 0;transform:translateY(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 -18px 44px rgba(0,0,0,.6);
+  }
+  .sheet.on{transform:translateY(0)}
+  .sheethead{padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+  .grab{position:absolute;left:50%;top:7px;transform:translateX(-50%);width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}
+  .sheettitle{font-size:15.5px;font-weight:800;letter-spacing:-.03em}
+  .sheetclear{margin-left:auto;border:0;background:transparent;color:var(--dim2);font-size:11.5px;text-decoration:underline;text-underline-offset:2px;padding:4px}
+  .sheetx{margin-left:4px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#162034;color:#c3ccdc;font-size:15px;line-height:1}
+  .notice{margin:11px 16px 0;padding:9px 11px;border-radius:11px;background:rgba(231,194,125,.09);border:1px solid rgba(231,194,125,.24);font-size:11.5px;color:#e9d9bb;line-height:1.55;letter-spacing:-.01em}
+  .sheetbody{overflow-y:auto;padding:12px 16px 6px;-webkit-overflow-scrolling:touch}
+  .citem{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .citem:last-child{border-bottom:0}
+  .citop{display:flex;align-items:center;gap:10px}
+  .cithumb{flex:0 0 auto;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:23px;background:linear-gradient(155deg,hsl(var(--h) 46% 26%),hsl(var(--h) 34% 15%));border:1px solid rgba(255,255,255,.09)}
+  .citxt{min-width:0;flex:1}
+  .ciname{font-size:13px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+  .cistore{font-size:10.5px;color:var(--dim2);margin-top:2px}
+  .cidel{flex:0 0 auto;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#131e31;color:var(--dim);font-size:13px;line-height:1}
+  .cilinks{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .storebtn{
+    display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:11px;
+    border:1px solid color-mix(in srgb,var(--sc) 48%,transparent);
+    background:color-mix(in srgb,var(--sc) 15%,transparent);
+    color:#eef3fa;font-size:12.5px;font-weight:800;letter-spacing:-.02em;
+  }
+  .storebtn .storedot{background:var(--sc)}
+  .storebtn span.arw{color:var(--dim);font-size:10px}
+  .suggest{margin:14px 0 4px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.12)}
+  .sugtitle{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:-.02em;margin-bottom:8px}
+  .sugrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .sugrow::-webkit-scrollbar{display:none}
+  .sug{flex:0 0 108px;padding:9px;border-radius:13px;background:#131e31;border:1px solid var(--line)}
+  .sugmb{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:18px;background:linear-gradient(155deg,hsl(var(--h) 46% 27%),hsl(var(--h) 34% 16%))}
+  .sugname{font-size:11.5px;font-weight:700;letter-spacing:-.02em;margin-top:6px;line-height:1.3;height:30px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}
+  .sugbtn{width:100%;height:29px;margin-top:6px;border-radius:8px;border:1px solid rgba(231,194,125,.4);background:rgba(231,194,125,.11);color:var(--gold2);font-size:11px;font-weight:800}
+  .sheetfoot{padding:10px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#0c1526;border-radius:0 0 0 0}
+  .sheetnote{font-size:11px;color:var(--dim2);letter-spacing:-.01em;line-height:1.5;text-align:center}
+  .sheetnote b{color:#d5c4a2;font-weight:700}
+  .emptycart{padding:26px 6px;text-align:center;color:var(--dim2);font-size:12.5px;line-height:1.7}
+
+  /* ── 토스트 ── */
+  .toast{
+    position:fixed;left:50%;bottom:96px;z-index:70;transform:translate(-50%,14px);
+    max-width:340px;padding:10px 15px;border-radius:12px;font-size:12.5px;font-weight:700;letter-spacing:-.02em;
+    background:rgba(24,35,56,.97);border:1px solid rgba(231,194,125,.4);color:#f5efe3;
+    box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;
+    text-align:center;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .toast.top{bottom:auto;top:14px;transform:translate(-50%,-14px)}
+  .toast.top.on{transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="appbar" id="appbar">
+    <div class="brandrow">
+      <div class="logo"><b>PickPop</b><em>SHOP</em></div>
+      <div class="handle">@2개의세상 쇼츠 추천템</div>
+    </div>
+    <div class="searchwrap" id="searchwrap">
+      <span class="sicon">🔍</span>
+      <input id="q" class="search" type="search" inputmode="search" autocomplete="off"
+             placeholder="상품·카테고리 검색 (오일, 코팩)" aria-label="상품 검색">
+      <button class="sclr" id="sclr" type="button" aria-label="검색어 지우기">✕</button>
+    </div>
+    <nav class="chips" id="chips" aria-label="카테고리"></nav>
+  </header>
+
+  <main>
+    <section id="hero" aria-label="쇼츠에서 본 대표 상품"></section>
+
+    <section class="sec" id="setsSection">
+      <div class="sechead">
+        <h2>함께 담기 좋은 묶음</h2>
+        <span class="sub">한 번에 담으면 더 편해요</span>
+      </div>
+      <div id="sets"></div>
+    </section>
+
+    <section class="sec" id="listSection">
+      <div class="sechead">
+        <h2 id="listTitle">전체 추천템</h2>
+        <span class="sub" id="listSub">카테고리별로 모았어요</span>
+        <span class="count" id="listCount"></span>
+      </div>
+      <div id="list"></div>
+      <div class="empty" id="empty" hidden></div>
+    </section>
+
+    <footer class="foot">
+      <p><b>픽팝 PickPop</b> · 유튜브 <b>@2개의세상</b> 쇼츠에서 소개한 상품만 모았습니다.</p>
+      <p>상품 가격·재고·배송 조건은 판매처마다 수시로 달라지므로 적지 않았습니다. 각 상품의 <b>판매처 버튼</b>을 누르면 공식 상품 페이지가 새 창으로 열리고, 그곳에서 오늘의 가격을 확인하실 수 있습니다.</p>
+      <p>💬 <b>유료 프로모션·제휴 고지</b> — 이 페이지의 링크를 통해 구매하시면 픽팝이 제휴 수수료를 받을 수 있으며, 구매 가격에는 영향을 주지 않습니다.</p>
+      <p>🤖 <b>AI 고지</b> — 쇼츠 영상 속 모델과 장면은 AI로 생성되었습니다. 이 페이지의 상품 정보는 판매처 공개 정보를 옮긴 것입니다.</p>
+      <p>문의 <a href="mailto:pbi0360@gmail.com">pbi0360@gmail.com</a></p>
+    </footer>
+  </main>
+
+  <div class="cartbar" id="cartbar">
+    <div class="inner">
+      <div class="carttxt">
+        <div class="cartline1">장바구니에 담아 둔 상품이 있어요</div>
+        <div class="cartline2"><b id="barcount">0</b>개 · 판매처 버튼으로 바로 구매</div>
+      </div>
+      <button class="gobtn" id="gocart" type="button">구매하러 가기 →</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="장바구니" aria-hidden="true">
+    <div class="sheethead">
+      <div class="grab"></div>
+      <div class="sheettitle">장바구니 <span class="cartnum" id="sheetcount">0</span>개</div>
+      <button class="sheetclear" id="clear" type="button">전체 비우기</button>
+      <button class="sheetx" id="close" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="notice">각 판매처 버튼을 누르면 <b>공식 상품 페이지</b>로 연결됩니다. 결제는 판매처에서 진행돼요.</div>
+    <div class="sheetbody" id="sheetbody"></div>
+    <div class="sheetfoot">
+      <div class="sheetnote">담은 목록은 <b>이 기기에 저장</b>돼서 앱을 닫아도 그대로예요. · 가격은 판매처에서 확인</div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ───────── 판매처 ───────── */
+  var STORES = {
+    gmarket:  {label:"G마켓",      color:"#41c46a"},
+    daiso:    {label:"다이소몰",   color:"#ff5a5f"},
+    oliveyoung:{label:"올리브영",  color:"#9ed13b"},
+    ohou:     {label:"오늘의집",   color:"#35c5f0"},
+    naver:    {label:"네이버",     color:"#03c75a"},
+    amazon:   {label:"아마존",     color:"#ffa41c"},
+    aguard:   {label:"아가드 공식몰", color:"#f0a35e"},
+    makeupvn: {label:"MakeupVN",   color:"#a78bfa"}
+  };
+
+  /* ───────── 상품 데이터 ─────────
+     새 상품은 이 배열에 한 줄만 추가하면 검색·카테고리·묶음·장바구니에 자동 반영됩니다.
+     id / name / short(세트용 짧은 이름) / hook(한 줄 특징) / cat / emoji / hue(썸네일 색) / badge / points(대표 카드용) / links[{store,url}] */
+  var PRODUCTS = [
+    { id:"oil-dispenser", name:"2-in-1 미스트·푸어 오일 디스펜서", short:"2-in-1 오일 디스펜서",
+      hook:"한 병인데 붓기·분사가 다 돼요", cat:"주방·살림", emoji:"🫒", hue:38, badge:"1+1 구성",
+      points:["버튼 하나로 붓기 ↔ 안개 분사 전환","에어프라이어 감자·채소에 골고루","투명 병이라 남은 양이 한눈에"],
+      links:[{store:"gmarket", url:"https://item.gmarket.co.kr/Item?goodsCode=3455780611"}] },
+
+    { id:"swing-trolley", name:"네이쳐리빙 스윙 트롤리 빨래바구니", short:"스윙 트롤리 빨래바구니",
+      hook:"각도만 돌리면 빨래 분리가 끝", cat:"주방·살림", emoji:"🧺", hue:200, badge:"리뷰 8만",
+      points:["각도만 돌리면 분리 수거 끝","바퀴 달려 있어 밀고 다니기 편해요","좁은 세탁실에도 쏙 들어가는 폭"],
+      links:[{store:"ohou", url:"https://store.ohou.se/goods/304967"}] },
+
+    { id:"sensor-trash", name:"자동살균 센서 휴지통", short:"자동살균 센서 휴지통",
+      hook:"손 대지 않아도 열려요", cat:"생활가전", emoji:"🗑️", hue:170, badge:"센서 자동개폐",
+      points:["손을 가까이 대면 뚜껑이 열려요","자동 살균 기능 탑재","주방·화장실 어디에나 무난한 디자인"],
+      links:[{store:"ohou", url:"https://store.ohou.se/goods/3400990"}] },
+
+    { id:"lint-remover", name:"필립스 보풀 제거기 GC026/80", short:"필립스 보풀 제거기",
+      hook:"니트 한 장이 새 옷처럼", cat:"생활가전", emoji:"🧥", hue:255, badge:"필립스 정품",
+      points:["니트·코트 보풀을 한 번에","칼날 덮개가 있어 옷감 손상이 적어요","한 손에 잡히는 크기"],
+      links:[{store:"naver", url:"https://search.shopping.naver.com/catalog/59519677730"}] },
+
+    { id:"ilso-sebum", name:"일소 모공매실 세범소프트너 60g", short:"일소 세범소프트너",
+      hook:"뜯어내는 대신 녹여서 정돈", cat:"뷰티·케어", emoji:"💧", hue:150, badge:"다이소 12월 신상",
+      points:["뾰족한 입구로 화장솜에 톡톡","코 옆에 얹어 불리는 피지 연화 타입","일소 품번 1087753"],
+      links:[{store:"daiso", url:"https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1087753"}] },
+
+    { id:"ilso-nosepack", name:"일소 모공매실 노우즈팩 1매입", short:"일소 노우즈팩",
+      hook:"코팩을 뜯지 않고 불려서", cat:"뷰티·케어", emoji:"🌿", hue:130, badge:"다이소 12월 신상",
+      points:["저자극 초밀착 바이오셀룰로오스 시트","1매입이라 한 번 써보기 좋아요","일소 품번 1087756"],
+      links:[{store:"daiso", url:"https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1087756"}] },
+
+    { id:"boncept-vitac", name:"본셉 비타씨 동결건조 앰플", short:"본셉 비타씨 앰플",
+      hook:"가루를 눌러 섞는 그 앰플", cat:"뷰티·케어", emoji:"✨", hue:48, badge:"구매 24만+",
+      points:["가루와 액을 눌러 섞어 쓰는 타입","한 번에 섞어 쓰는 앰플 타입","다이소 품번 1061918"],
+      links:[{store:"daiso", url:"https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1061918"}] },
+
+    { id:"boncept-retinol", name:"본셉 레티놀 2500 IU 링클샷", short:"본셉 레티놀 링클샷",
+      hook:"한 칸씩 눌러 쓰는 샷 앰플", cat:"뷰티·케어", emoji:"🌙", hue:265, badge:"리뷰 1.4만",
+      points:["캡을 눌러 한 칸씩 쓰는 샷 타입","레티놀 함유 앰플","다이소 품번 1055168"],
+      links:[{store:"daiso", url:"https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1055168"}] },
+
+    { id:"mediheal-mask", name:"메디힐 에센셜 마스크팩 10매", short:"메디힐 마스크팩 10매",
+      hook:"외국인들이 먼저 담아 가는 마스크", cat:"뷰티·케어", emoji:"🧖", hue:300, badge:"조회 1,100+",
+      points:["올리브영에서 외국인 관광객이 많이 찾는 마스크","히알루론산 에센셜 라인 10매입","매일 쓰기 좋은 데일리 마스크"],
+      links:[{store:"gmarket", url:"https://m.gmarket.co.kr/vi/product/4814148457"}] },
+
+    { id:"kiko-gloss", name:"KIKO 3D 하이드라 립글로스", short:"KIKO 3D 립글로스",
+      hook:"3D 입체 광이 살아나는 립글로스", cat:"뷰티·케어", emoji:"💄", hue:345, badge:"이탈리아 브랜드",
+      points:["입체감 있는 3D 글로시 피니시","보습 성분이 들어간 하이드라 타입","가지고 다니기 좋은 사이즈"],
+      links:[{store:"naver", url:"https://smartstore.naver.com/chamelemarket/products/12391421000"}] },
+
+    { id:"arganmidas", name:"아르간미다스 헤어 볼륨 파우더 4g", short:"아르간미다스 볼륨파우더",
+      hook:"뿌리에 톡톡 뿌리는 볼륨 파우더", cat:"뷰티·케어", emoji:"🌾", hue:30, badge:"베트남 인기템",
+      points:["가루를 뿌리 가까이에 톡톡","툭툭 털어내며 볼륨을 올려요","4g 소용량이라 가방에 쏙"],
+      links:[{store:"makeupvn", url:"https://makeupvn.com/product/phan-kiem-dau-tao-phong-chan-toc-arganmidas-4g"}] },
+
+    { id:"uruos", name:"우르오스 올인원 스킨로션 200ml", short:"우르오스 올인원",
+      hook:"씻고 이거 하나로 끝나는 남자 루틴", cat:"뷰티·케어", emoji:"🧴", hue:195, badge:"남자 올인원",
+      points:["세안 뒤 한 번에 바르는 올인원","끈적임 적은 스킨로션 타입","올리브영에서 바로 만나는 제품"],
+      links:[{store:"oliveyoung", url:"https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000006564"}] },
+
+    { id:"cloud-bath", name:"구름목욕시간 거품목욕 입욕제 500g (25회분)", short:"구름목욕시간 입욕제",
+      hook:"욕조가 구름으로 가득 차요", cat:"육아·반려", emoji:"☁️", hue:210, badge:"25회분",
+      points:["물에 풀면 거품이 부풀어요","향 8가지 중 골라서","아이 목욕시간이 놀이가 돼요"],
+      links:[{store:"aguard", url:"https://aguardmall.com/product/%EA%B5%AC%EB%A6%84%EB%AA%A9%EC%9A%95%EC%8B%9C%EA%B0%84-%EA%B1%B0%ED%92%88%EB%AA%A9%EC%9A%95-%EC%9E%85%EC%9A%95%EC%A0%9C-500g-25%ED%9A%8C%EB%B6%84/808/"}] },
+
+    { id:"otter", name:"Fisher-Price 수면 수달 인형 FXC66", short:"수면 수달 인형",
+      hook:"배가 숨쉬듯 움직이는 수면 인형", cat:"육아·반려", emoji:"🦦", hue:25, badge:"숨소리·조명",
+      points:["배가 숨쉬듯 오르내리는 움직임","자장가·생활소리·은은한 조명 30분","전자부품 빼고 세탁 가능 (독일 판매처)"],
+      links:[{store:"amazon", url:"https://www.amazon.de/dp/B07N1JP56L"}] },
+
+    { id:"capybara", name:"카피바라 마시멜로 말랑이 스퀴시", short:"카피바라 말랑이",
+      hook:"누르면 말랑, 손이 계속 가는 그 감촉", cat:"육아·반려", emoji:"🦫", hue:95, badge:"쇼츠 1호",
+      points:["누르면 느리게 돌아오는 말랑이","책상·침대 옆에 두는 소품","아이들 손에 쏙 들어가는 크기"],
+      links:[{store:"gmarket", url:"https://item.gmarket.co.kr/Item?goodscode=4226693003"}] },
+
+    { id:"dog-pad", name:"강아지 배변패드 50매 (Biosec)", short:"강아지 배변패드",
+      hook:"50매 대용량, 매일 쓰는 기본템", cat:"육아·반려", emoji:"🐾", hue:75, badge:"50매 대용량",
+      points:["50매 대용량 구성","두툼한 흡수층 타입","판매처: G마켓 50매 상품"],
+      links:[{store:"gmarket", url:"https://item.gmarket.co.kr/Item?goodsCode=1728207669"}] }
+  ];
+
+  /* ───────── 묶음 세트 ───────── */
+  var BUNDLES = [
+    { id:"set-kitchen", name:"주방 정리 세트", sub:"오일병·빨래·쓰레기통까지 한 번에",
+      items:["oil-dispenser","swing-trolley","sensor-trash"] },
+    { id:"set-pore", name:"피지·모공 3분 세트", sub:"불려서 정돈하는 코 관리 루틴",
+      items:["ilso-sebum","ilso-nosepack","mediheal-mask"] },
+    { id:"set-daiso", name:"다이소 데일리 스킨 세트", sub:"한 병씩 쓰는 앰플 + 마스크",
+      items:["boncept-vitac","boncept-retinol","mediheal-mask"] },
+    { id:"set-groom", name:"헤어·립·스킨 마무리 세트", sub:"씻고 나서 3분 마무리",
+      items:["arganmidas","kiko-gloss","uruos"] },
+    { id:"set-kids", name:"아이 목욕·잠자리 세트", sub:"목욕은 놀이, 잠은 수달과 함께",
+      items:["cloud-bath","otter","capybara"] },
+    { id:"set-pet", name:"반려동물 있는 집 정리 세트", sub:"털·빨래·배변 위생 한 번에",
+      items:["dog-pad","lint-remover","swing-trolley"] }
+  ];
+
+  var CATS = ["전체","주방·살림","뷰티·케어","육아·반려","생활가전"];
+
+  /* ───────── 유틸 ───────── */
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var byId = function(id){ for (var i=0;i<PRODUCTS.length;i++){ if (PRODUCTS[i].id===id) return PRODUCTS[i]; } return null; };
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function thumbInner(p){
+    return p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">' : p.emoji;
+  }
+  function storeOf(p){ var s = STORES[p.links[0].store]; return s ? s.label : p.links[0].store; }
+  function storeColor(p){ var s = STORES[p.links[0].store]; return s ? s.color : "#8ea0bb"; }
+
+  /* ───────── 장바구니 상태 (localStorage) ───────── */
+  var KEY = "pickpop.cart.v1";
+  var cart = [];
+  try {
+    var raw = localStorage.getItem(KEY);
+    var parsed = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) cart = parsed;
+  } catch(e){ cart = []; }
+  cart = cart.filter(function(id, i){ return byId(id) && cart.indexOf(id)===i; });
+
+  function persist(){
+    try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch(e){}
+  }
+  function inCart(id){ return cart.indexOf(id) !== -1; }
+  function count(){ return cart.length; }
+
+  /* ───────── 화면 상태 ───────── */
+  var state = { cat:"전체", q:"", showAllSets:false };
+  var params = new URLSearchParams(location.search);
+  var heroId = params.get("item") || "oil-dispenser";
+  if (!byId(heroId)) heroId = "oil-dispenser";
+  var HERO = byId(heroId);
+
+  /* ───────── 토스트 ───────── */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 1900);
+  }
+
+  /* ───────── 카테고리 칩 ───────── */
+  function renderChips(){
+    $("#chips").innerHTML = CATS.map(function(c){
+      return '<button type="button" class="chip' + (state.cat===c?" on":"") + '" data-cat="' + esc(c) + '"' +
+             ' aria-pressed="' + (state.cat===c) + '">' + esc(c) + '</button>';
+    }).join("");
+  }
+
+  /* ───────── 대표 카드 ───────── */
+  function renderHero(){
+    var p = HERO, on = inCart(p.id);
+    var links = p.links.map(function(l){
+      var s = STORES[l.store] || {label:l.store,color:"#8ea0bb"};
+      return '<a class="storebtn" style="--sc:' + s.color + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
+             '<i class="storedot"></i>' + esc(s.label) + ' <span class="arw">↗</span></a>';
+    }).join("");
+    $("#hero").innerHTML =
+      '<div class="hero">' +
+        '<div class="herohead"><i class="pulse"></i>방금 쇼츠에서 본 상품</div>' +
+        '<div class="herobody">' +
+          '<div class="thumb" style="--h:' + p.hue + '">' + thumbInner(p) + '</div>' +
+          '<div class="heroinfo">' +
+            '<h1 class="heroname">' + esc(p.name) + '</h1>' +
+            '<div class="herohook">' + esc(p.hook) + '</div>' +
+            '<ul class="heropts">' + p.points.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' +
+          '</div>' +
+        '</div>' +
+        '<div class="herostore">' +
+          '<i class="storedot" style="--sc:' + storeColor(p) + '"></i>' +
+          '<span class="storelabel">' + esc(storeOf(p)) + ' 공식 상품 페이지</span>' +
+          '<span class="pricehint">가격은 판매처에서 확인</span>' +
+        '</div>' +
+        '<div class="heroacts">' +
+          '<button type="button" class="btn ghost ' + (on?"on":"") + '" data-add="' + p.id + '" aria-pressed="' + on + '">' +
+            (on ? "✓ 담았어요" : "+ 담기") + '</button>' +
+          '<a class="btn primary" href="' + esc(p.links[0].url) + '" target="_blank" rel="noopener">바로 구매하기</a>' +
+        '</div>' +
+        (p.links.length > 1 ? '<div class="cilinks" style="margin-top:9px">' + links + '</div>' : '') +
+      '</div>';
+  }
+
+  /* ───────── 묶음 세트 카드 ───────── */
+  function setCard(b, hot){
+    var items = b.items.map(byId).filter(Boolean);
+    if (!items.length) return "";
+    var allIn = items.every(function(p){ return inCart(p.id); });
+    return '<div class="setcard' + (hot?" hot":"") + '">' +
+      '<div class="settop">' +
+        '<div><div class="setname">' + esc(b.name) + '</div><div class="setsub">' + esc(b.sub) + '</div></div>' +
+        '<span class="setcount">' + items.length + '개</span>' +
+      '</div>' +
+      '<div class="setitems">' + items.map(function(p){
+        var on = inCart(p.id);
+        return '<div class="setitem">' +
+          '<div class="stmb" style="--h:' + p.hue + '">' + thumbInner(p) + '</div>' +
+          '<div class="stinfo">' +
+            '<div class="stname">' + esc(p.short || p.name) + '</div>' +
+            '<div class="ststore">' + esc(storeOf(p)) + '</div>' +
+          '</div>' +
+          '<button type="button" class="mini ' + (on?"on":"") + '" data-add="' + p.id + '" aria-pressed="' + on + '">' +
+            (on ? "✓ 담김" : "+ 담기") + '</button>' +
+        '</div>';
+      }).join("") + '</div>' +
+      '<button type="button" class="setbtn ' + (allIn?"done":"") + '" data-set="' + b.id + '">' +
+        (allIn ? "이 세트는 모두 담았어요 ✓" : "세트 한 번에 담기 · " + items.length + "개") +
+      '</button>' +
+    '</div>';
+  }
+
+  function renderSets(){
+    var wrap = $("#sets");
+    if (state.q) { $("#setsSection").hidden = true; return; }
+    $("#setsSection").hidden = false;
+    var mine = BUNDLES.filter(function(b){ return b.items.indexOf(HERO.id) !== -1; });
+    var others = BUNDLES.filter(function(b){ return b.items.indexOf(HERO.id) === -1; });
+    var list, html = "";
+    if (state.showAllSets){ list = mine.concat(others); html = list.map(function(b){ return setCard(b, b.items.indexOf(HERO.id)!==-1); }).join(""); }
+    else {
+      list = mine.length ? mine.slice(0,2) : others.slice(0,1);
+      html = list.map(function(b){ return setCard(b, b.items.indexOf(HERO.id)!==-1); }).join("");
+      if (others.length && list.length < BUNDLES.length){
+        html += '<button type="button" class="morebtn" id="moresets">다른 묶음도 보기 · 세트 ' + BUNDLES.length + '가지</button>';
+      }
+    }
+    wrap.innerHTML = html;
+  }
+
+  /* ───────── 상품 리스트 ───────── */
+  function match(p, q){
+    if (!q) return true;
+    var hay = (p.name + " " + (p.short||"") + " " + p.hook + " " + p.cat + " " + (p.badge||"") + " " + (p.tags||[]).join(" ")).toLowerCase();
+    return hay.indexOf(q) !== -1;
+  }
+
+  function cardHTML(p){
+    var on = inCart(p.id);
+    return '<article class="card ' + (on?"added":"") + '" data-id="' + p.id + '">' +
+      '<div class="cthumb" style="--h:' + p.hue + '">' + thumbInner(p) + '</div>' +
+      '<div class="cbody">' +
+        '<div class="cname">' + esc(p.name) + '</div>' +
+        '<div class="chook">' + esc(p.hook) + '</div>' +
+        '<div class="cmeta">' +
+          (p.badge ? '<span class="tag">' + esc(p.badge) + '</span>' : '') +
+          '<span class="ccat">' + esc(p.cat) + '</span>' +
+        '</div>' +
+        '<div class="cilinks" style="margin-top:5px">' +
+          '<a class="clink" href="' + esc(p.links[0].url) + '" target="_blank" rel="noopener">' +
+            '<i class="storedot" style="--sc:' + storeColor(p) + '"></i>' + esc(storeOf(p)) + '에서 보기 ↗' +
+          '</a>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="addbtn ' + (on?"on":"") + '" data-add="' + p.id + '" aria-pressed="' + on + '">' +
+        (on ? "✓ 담김" : "+ 담기") + '</button>' +
+    '</article>';
+  }
+
+  function renderList(){
+    var q = state.q.trim().toLowerCase();
+    var items = PRODUCTS.filter(function(p){
+      if (state.cat !== "전체" && p.cat !== state.cat) return false;
+      return match(p, q);
+    });
+    $("#listTitle").textContent = q ? '"' + state.q.trim() + '" 검색 결과'
+      : (state.cat === "전체" ? "전체 추천템" : state.cat);
+    $("#listSub").textContent = q ? "다른 말로도 찾아보세요" : "카테고리별로 모았어요";
+    $("#listCount").textContent = items.length + "개";
+
+    var html = "";
+    if (!items.length){
+      html = "";
+      $("#empty").hidden = false;
+      $("#empty").innerHTML = '찾는 상품이 없어요.<br>‘오일’, ‘코팩’, ‘강아지’처럼 짧게 검색해 보세요.';
+    } else {
+      $("#empty").hidden = true;
+      if (state.cat === "전체" && !q){
+        CATS.slice(1).forEach(function(cat){
+          var group = items.filter(function(p){ return p.cat === cat; });
+          if (!group.length) return;
+          html += '<div class="catlabel">' + esc(cat) + ' <span>' + group.length + '</span></div>' +
+                  group.map(cardHTML).join("");
+        });
+      } else {
+        html = items.map(cardHTML).join("");
+      }
+    }
+    $("#list").innerHTML = html;
+  }
+
+  /* ───────── 장바구니 바 ───────── */
+  function renderBar(){
+    var n = count();
+    $("#barcount").textContent = n;
+    $("#sheetcount").textContent = n;
+    $("#cartbar").classList.toggle("show", n > 0);
+    document.body.classList.toggle("has-cart", n > 0);
+  }
+
+  /* ───────── 장바구니 서랍 ───────── */
+  var sheetOpen = false;
+  function suggestions(){
+    var mates = [];
+    cart.forEach(function(id){
+      BUNDLES.forEach(function(b){
+        if (b.items.indexOf(id) === -1) return;
+        b.items.forEach(function(x){ if (!inCart(x) && mates.indexOf(x)===-1) mates.push(x); });
+      });
+    });
+    return mates.slice(0,6).map(byId).filter(Boolean).slice(0,5);
+  }
+
+  function renderSheet(){
+    var body = $("#sheetbody");
+    if (!count()){
+      body.innerHTML = '<div class="emptycart">아직 담은 상품이 없어요.<br>마음에 드는 상품의 <b>+ 담기</b>를 눌러 보세요.</div>';
+      return;
+    }
+    var html = cart.map(function(id){
+      var p = byId(id);
+      var links = p.links.map(function(l){
+        var s = STORES[l.store] || {label:l.store,color:"#8ea0bb"};
+        return '<a class="storebtn" style="--sc:' + s.color + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
+               '<i class="storedot"></i>' + esc(s.label) + '에서 구매 <span class="arw">↗</span></a>';
+      }).join("");
+      return '<div class="citem">' +
+        '<div class="citop">' +
+          '<div class="cithumb" style="--h:' + p.hue + '">' + thumbInner(p) + '</div>' +
+          '<div class="citxt"><div class="ciname">' + esc(p.name) + '</div><div class="cistore">' + esc(p.cat) + '</div></div>' +
+          '<button type="button" class="cidel" data-del="' + p.id + '" aria-label="' + esc(p.name) + ' 빼기">✕</button>' +
+        '</div>' +
+        '<div class="cilinks">' + links + '</div>' +
+      '</div>';
+    }).join("");
+
+    var sug = suggestions();
+    if (sug.length){
+      html += '<div class="suggest"><div class="sugtitle">함께 담으면 좋은 상품</div><div class="sugrow">' +
+        sug.map(function(p){
+          return '<div class="sug">' +
+            '<div class="sugmb" style="--h:' + p.hue + '">' + thumbInner(p) + '</div>' +
+            '<div class="sugname">' + esc(p.short || p.name) + '</div>' +
+            '<button type="button" class="sugbtn" data-add="' + p.id + '">+ 담기</button>' +
+          '</div>';
+        }).join("") + '</div></div>';
+    }
+    body.innerHTML = html;
+  }
+
+  function openSheet(){
+    sheetOpen = true;
+    renderSheet();
+    $("#overlay").classList.add("on");
+    $("#sheet").classList.add("on");
+    $("#sheet").setAttribute("aria-hidden","false");
+    document.body.classList.add("lock");
+    $("#toast").classList.add("top");
+  }
+  function closeSheet(){
+    sheetOpen = false;
+    $("#overlay").classList.remove("on");
+    $("#sheet").classList.remove("on");
+    $("#sheet").setAttribute("aria-hidden","true");
+    document.body.classList.remove("lock");
+    $("#toast").classList.remove("top");
+  }
+
+  /* ───────── 장바구니 변경 ───────── */
+  function addItem(id, silent){
+    if (!byId(id)) return;
+    if (inCart(id)) { if(!silent) toast("이미 담긴 상품이에요"); return; }
+    cart.push(id);
+    persist();
+    refreshAll();
+    if (!silent) toast((byId(id).short || byId(id).name) + " 담았어요 · " + count() + "개");
+  }
+  function toggleItem(id){
+    if (inCart(id)){
+      cart = cart.filter(function(x){ return x !== id; });
+      persist(); refreshAll(); toast("장바구니에서 뺐어요");
+    } else {
+      addItem(id);
+    }
+  }
+  function addSet(bid){
+    var b = null;
+    for (var i=0;i<BUNDLES.length;i++){ if (BUNDLES[i].id === bid) b = BUNDLES[i]; }
+    if (!b) return;
+    var added = 0;
+    b.items.forEach(function(id){
+      if (byId(id) && !inCart(id)){ cart.push(id); added++; }
+    });
+    persist(); refreshAll();
+    if (added) toast(b.name + " 담았어요 · " + count() + "개");
+    else toast("이 세트는 이미 다 담겨 있어요");
+  }
+
+  function refreshAll(){
+    renderHero();
+    renderSets();
+    renderList();
+    renderBar();
+    if (sheetOpen) renderSheet();
+  }
+
+  /* ───────── 이벤트 ───────── */
+  document.addEventListener("click", function(e){
+    var t = e.target.closest("[data-add],[data-set],[data-del],[data-cat],#moresets,#gocart,#close,#clear,#sclr,#overlay");
+    if (!t) return;
+    if (t.hasAttribute("data-add")){ toggleItem(t.getAttribute("data-add")); return; }
+    if (t.hasAttribute("data-set")){ addSet(t.getAttribute("data-set")); return; }
+    if (t.hasAttribute("data-del")){
+      var id = t.getAttribute("data-del");
+      cart = cart.filter(function(x){ return x !== id; });
+      persist(); refreshAll(); toast("장바구니에서 뺐어요"); return;
+    }
+    if (t.hasAttribute("data-cat")){
+      state.cat = t.getAttribute("data-cat");
+      renderChips(); renderList();
+      return;
+    }
+    if (t.id === "moresets"){ state.showAllSets = true; renderSets(); return; }
+    if (t.id === "gocart"){ openSheet(); return; }
+    if (t.id === "close" || t.id === "overlay"){ closeSheet(); return; }
+    if (t.id === "clear"){
+      if (!count()) { toast("비울 상품이 없어요"); return; }
+      cart = []; persist(); refreshAll(); toast("장바구니를 비웠어요"); return;
+    }
+    if (t.id === "sclr"){
+      var q = $("#q"); q.value = ""; state.q = ""; $("#searchwrap").classList.remove("has");
+      renderSets(); renderList(); q.focus(); return;
+    }
+  });
+
+  $("#q").addEventListener("input", function(){
+    state.q = this.value;
+    $("#searchwrap").classList.toggle("has", !!this.value);
+    renderSets(); renderList();
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && sheetOpen) closeSheet();
+  });
+
+  window.addEventListener("scroll", function(){
+    $("#appbar").classList.toggle("stuck", window.scrollY > 24);
+  }, {passive:true});
+
+  /* ───────── 시작 ───────── */
+  renderChips();
+  refreshAll();
+})();
+</script>
+</body>
+</html>
