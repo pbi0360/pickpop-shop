@@ -375,6 +375,7 @@
     gmarket:  {label:"G마켓",      color:"#41c46a"},
     daiso:    {label:"다이소몰",   color:"#ff5a5f"},
     oliveyoung:{label:"올리브영",  color:"#9ed13b"},
+    oliveyoungglobal:{label:"올리브영 글로벌", color:"#9ed13b"},
     ohou:     {label:"오늘의집",   color:"#35c5f0"},
     naver:    {label:"네이버",     color:"#03c75a"},
     amazon:   {label:"아마존",     color:"#ffa41c"},
@@ -466,6 +467,13 @@
       hook:"버터처럼 발리는 쿨링 메탈 어플리케이터 립밤", cat:"뷰티·케어", emoji:"💄", hue:32, badge:"allure 2025 위너", img:"img/eadem-butter-mochi.jpg",
       points:["쿨링 메탈 어플리케이터가 버터처럼 매끄럽게 밀려요","브라질 아사이버터·히비스커스 플라워 애씨드·콜라겐 부스팅 펩타이드 함유","말랑한 버터 누드 톤의 맑고 촉촉한 글로시 피니시"],
       links:[{store:"amazon", url:"https://www.amazon.com/dp/B0DFRL3GHB"}] },
+
+    { id:"anua-pdrn-mist", name:"Anua PDRN Hyaluronic Acid Hydrating Capsule Mist 100ml (아누아 PDRN 히알루론산 캡슐 미스트)", short:"아누아 PDRN 캡슐 미스트",
+      hook:"흔들지 않고 뿌리는 초미세 수분 캡슐 미스트", cat:"뷰티·케어", emoji:"💧", hue:168, badge:"PDRN 2,000 ppm", img:"img/anua-pdrn-mist.jpg",
+      points:["PDRN 2,000 ppm·히알루론산·가수분해 콜라겐 캡슐 미스트","흔들 필요 없이 뿌리는 초미세 안개 · 끈적임 없는 촉촉 마무리","메이크업 전·후 언제든 10~20cm에서 분사해 흡수"],
+      links:[{store:"amazon", url:"https://www.amazon.com/dp/B0FVT77ZLL"},
+             {store:"amazon", label:"아마존 2개 세트", url:"https://www.amazon.com/dp/B0GTJYTJ31"},
+             {store:"oliveyoungglobal", url:"https://global.oliveyoung.com/product/detail?prdtNo=GA251034089"}] },
 
     { id:"cloud-bath", name:"구름목욕시간 거품목욕 입욕제 500g (25회분)", short:"구름목욕시간 입욕제",
       hook:"욕조가 구름으로 가득 차요", cat:"육아·반려", emoji:"☁️", hue:210, badge:"25회분",
@@ -567,7 +575,7 @@
     var links = p.links.map(function(l){
       var s = STORES[l.store] || {label:l.store,color:"#8ea0bb"};
       return '<a class="storebtn" style="--sc:' + s.color + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
-             '<i class="storedot"></i>' + esc(s.label) + ' <span class="arw">↗</span></a>';
+             '<i class="storedot"></i>' + esc(l.label || s.label) + ' <span class="arw">↗</span></a>';
     }).join("");
     $("#hero").innerHTML =
       '<div class="hero">' +
@@ -734,7 +742,7 @@
       var links = p.links.map(function(l){
         var s = STORES[l.store] || {label:l.store,color:"#8ea0bb"};
         return '<a class="storebtn" style="--sc:' + s.color + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
-               '<i class="storedot"></i>' + esc(s.label) + '에서 구매 <span class="arw">↗</span></a>';
+               '<i class="storedot"></i>' + esc(l.label || s.label) + '에서 구매 <span class="arw">↗</span></a>';
       }).join("");
       return '<div class="citem">' +
         '<div class="citop">' +
